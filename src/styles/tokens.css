@@ -1,0 +1,51 @@
+/* Quiet Hours design tokens. Matches the pitch deck. See DESIGN.md. */
+:root {
+  /* Palette */
+  --espresso: #2a1f1a;
+  --cream: #f7f3ec;
+  --oat: #efe7da;
+  --caramel: #c8743a;        /* fills only, with espresso text */
+  --caramel-hover: #b8682f;
+  --deep-caramel: #a85a24;   /* accent text and figures on light surfaces */
+  --card: #fbf8f3;
+  --border: #e2d6c4;
+  --border-strong: #cdbca5;
+  --muted: #6b5b50;
+  --body: #4a3b32;
+  --clay: #b99a80;           /* third chart series (no-show fees) */
+  --river: #c9d3d2;
+  --espresso-soft: #3a2d26;  /* raised surface on dark panels */
+  --cream-muted: #d9cfc2;    /* secondary text on espresso */
+
+  /* Status (text always accompanies colour) */
+  --ok: #3e6b48;
+  --ok-bg: #e4ecdf;
+  --warn: #7a4f0e;
+  --warn-bg: #f6e7c9;
+  --warn-dot: #c98a1c;
+  --bad: #943726;
+  --bad-bg: #f4dfd8;
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-1: 12px; --lh-1: 16px;
+  --fs-2: 14px; --lh-2: 20px;
+  --fs-3: 16px; --lh-3: 24px;
+  --fs-4: 22px; --lh-4: 28px;
+  --fs-5: 34px; --lh-5: 40px;
+  --fs-6: clamp(52px, 6.4vw, 96px);
+
+  /* Space (4/8 based) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* Shape */
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --shadow: 0 1px 2px rgba(42, 31, 26, 0.05);
+  --ring: 0 0 0 2px var(--cream), 0 0 0 4px var(--espresso);
+
+  /* Motion */
+  --t-fast: 150ms; --t-med: 200ms; --t-slow: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
