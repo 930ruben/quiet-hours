@@ -1,0 +1,19 @@
+.chart-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-2); color: var(--body); }
+.chart-legend li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swatch.hatch { background: #EFE7DA; border: 1px solid var(--border-strong); }
+
+.chart-tip { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); min-width: 180px; box-shadow: 0 4px 12px rgba(42, 31, 26, 0.08); font-size: var(--fs-2); line-height: var(--lh-2); color: var(--body); }
+.chart-tip-title { font-weight: 700; color: var(--espresso); margin-bottom: var(--sp-1); }
+.chart-tip-row { display: flex; justify-content: space-between; gap: var(--sp-4); }
+.chart-tip-row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.chart-tip-row i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart-tip-total { border-top: 1px solid var(--border); margin-top: var(--sp-1); padding-top: var(--sp-1); font-weight: 700; color: var(--espresso); }
+
+.recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
+
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.hbars-label { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-2); line-height: var(--lh-2); margin-bottom: 4px; }
+.hbars-track { height: 10px; border-radius: 5px; background: var(--oat); overflow: hidden; }
+.hbars-fill { height: 100%; border-radius: 5px; background: var(--border-strong); transition: width var(--t-slow) var(--ease-out); }
+.hbars li.is-hl .hbars-fill { background: var(--caramel); }

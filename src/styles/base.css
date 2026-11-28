@@ -141,3 +141,4 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+.is-confirm { color: var(--bad) !important; border-color: var(--bad) !important; background: var(--bad-bg) !important; }

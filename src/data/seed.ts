@@ -22,7 +22,7 @@ export const CAFES: Cafe[] = [
     lat: 54.7753, lng: -1.5745, wifi_rating: 5, sockets: "Plenty", noise_level: "Quiet",
     quiet_hours: week(["13:00", "17:00", 8], ["13:30", "17:00", 6], ["13:00", "16:30", 6]),
     auto_approve: false, paused_until: null, reliability_score: 98,
-    footfall: [14, 22, 18, 12, 16, 20, 8, 5, 4, 6, 9],
+    footfall: [14, 22, 18, 15, 24, 15, 6, 4, 4, 9, 7],
   },
   {
     id: "cafe-prebends", name: "Prebends Coffee House", address: "21 North Bailey, Durham DH1 3EX", street: "North Bailey",
@@ -122,7 +122,8 @@ export function generateSeedBookings(): SeedBooking[] {
     if (b.status === "declined") payout = 0;
     const price = b.status === "declined" ? 0 : employerPrice(employer, b.type);
     out.push({ ...b, id: uuid(n++), employer_id: employer.id, employer_price: price, cafe_payout: payout });
-    perEmployee.set(b.employee_id, (perEmployee.get(b.employee_id) ?? 0) + 1);
+    const key = `${b.employee_id}:${b.day < -14 ? "a" : "b"}`;
+    perEmployee.set(key, (perEmployee.get(key) ?? 0) + 1);
   };
 
   // Alex's own history: a regular at The Wren and Elvet Roasters.
@@ -145,8 +146,10 @@ export function generateSeedBookings(): SeedBooking[] {
   for (const [cafe_id, employee_id, start_time, duration_hours, status, on_my_way] of today)
     add({ day: 0, cafe_id, start_time, duration_hours, employee_id, type: "solo", party_size: 1, status, on_my_way });
 
+  // At most 4 visits per person per fortnight, so nobody overruns 8 plan visits in a calendar month.
   const others = EMPLOYEES.filter((e) => e.id !== DEMO_EMPLOYEE_ID);
-  const volume: Record<string, number> = { "cafe-wren": 4.2, "cafe-prebends": 2.6, "cafe-elvet": 3.4, "cafe-market": 2.2 };
+  const todayIds = new Set(today.map((t) => t[1]));
+  const volume: Record<string, number> = { "cafe-wren": 5.2, "cafe-prebends": 2.6, "cafe-elvet": 3.4, "cafe-market": 2.2 };
 
   for (let day = -28; day <= -1; day++) {
     for (const cafe of CAFES) {
@@ -169,7 +172,12 @@ export function generateSeedBookings(): SeedBooking[] {
           for (let m = s; m < e; m += 30)
             peak = Math.max(peak, dayBookings.filter((b) => b.s <= m && m < b.e).reduce((a, b) => a + b.size, 0));
           if (peak + size > win.seats) continue;
-          const candidates = others.filter((p) => (perEmployee.get(p.id) ?? 0) < 7);
+          const block = day < -14 ? "a" : "b";
+          const candidates = others.filter((p) => {
+            const used = perEmployee.get(`${p.id}:${block}`) ?? 0;
+            const cap = p.employer_id === "org-halden" ? 12 : todayIds.has(p.id) ? 3 : 4;
+            return used < cap;
+          });
           if (!candidates.length) return;
           const employee = pick(candidates);
           const r = rand();

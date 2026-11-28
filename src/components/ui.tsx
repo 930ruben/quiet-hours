@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { CircleCheck, CircleX, Clock3, LogIn, CloudOff, RefreshCw, Hourglass } from "lucide-react";
 import type { Booking, BookingStatus } from "../data/types";
-import { useStore } from "../data/store";
+import { store, useStore } from "../data/store";
+const storeRef = { store };
 import "./ui.css";
 
 /* ---------- status ---------- */
@@ -220,4 +221,34 @@ export function useToast() {
     node,
     show: (text: string, tone: "bad" | "ok" = "bad") => setToast({ text, tone, key: Date.now() }),
   };
+}
+
+/** Two-step reset: no native dialogs, so it works with a projector clicker and in tests. */
+export function ResetButton({ className = "btn btn-quiet btn-sm", label = "Reset demo" }: { className?: string; label?: string }) {
+  const [stage, setStage] = useState<"idle" | "confirm" | "busy" | "done">("idle");
+  useEffect(() => {
+    if (stage !== "confirm" && stage !== "done") return;
+    const t = setTimeout(() => setStage("idle"), stage === "done" ? 2000 : 4000);
+    return () => clearTimeout(t);
+  }, [stage]);
+  const { store } = storeRef;
+  return (
+    <button
+      className={`${className} ${stage === "confirm" ? "is-confirm" : ""}`}
+      disabled={stage === "busy"}
+      data-testid="reset"
+      onClick={async () => {
+        if (stage !== "confirm") return setStage("confirm");
+        setStage("busy");
+        await store.reset();
+        setStage("done");
+      }}
+    >
+      <RefreshCw size={16} aria-hidden />
+      {stage === "idle" && label}
+      {stage === "confirm" && "Click again to reset every device"}
+      {stage === "busy" && "Resetting…"}
+      {stage === "done" && "Demo reset"}
+    </button>
+  );
 }
