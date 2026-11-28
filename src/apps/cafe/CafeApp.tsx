@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Check, Clock3, Inbox, Minus, Navigation, PauseCircle, PlayCircle, Plus, QrCode, ShieldCheck, UserX, Users, X, CircleCheck,
+  Check, Clock3, Inbox, Minus, PauseCircle, PlayCircle, Plus, QrCode, ShieldCheck, UserX, Users, X, CircleCheck,
 } from "lucide-react";
 import { store, useStore } from "../../data/store";
 import type { Booking, Cafe, DemoData, Weekday } from "../../data/types";
@@ -295,7 +295,7 @@ function TodayList({ data, cafe, today, onScan, act }: {
                   <div className="t2 muted">{w.org}</div>
                   {b.status === "confirmed" && (
                     <div className="t1 muted row" style={{ gap: 4, marginTop: 2 }}>
-                      {b.on_my_way_at ? <><Navigation size={12} aria-hidden /> On the way now</> : <>Lapses at {lapse} if not checked in</>}
+                      <Clock3 size={12} aria-hidden /> Lapses at {lapse} if not checked in
                     </div>
                   )}
                 </div>
