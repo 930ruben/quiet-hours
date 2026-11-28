@@ -7,3 +7,4 @@ playwright-report
 screenshots/
 .DS_Store
 node_modules.nosync
+*.tsbuildinfo
