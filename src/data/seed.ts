@@ -18,7 +18,7 @@ const week = (wk: [string, string, number], sat: [string, string, number], sun: 
 export const CAFES: Cafe[] = [
   {
     id: "cafe-wren", name: "The Wren", address: "14 Saddler Street, Durham DH1 3NP", street: "Saddler Street",
-    location_note: "Halfway up Saddler Street, two minutes from Market Place",
+    location_note: "Halfway up Saddler Street, on the climb to the cathedral",
     lat: 54.7753, lng: -1.5745, wifi_rating: 5, sockets: "Plenty", noise_level: "Quiet",
     quiet_hours: week(["13:00", "17:00", 8], ["13:30", "17:00", 6], ["13:00", "16:30", 6]),
     auto_approve: false, paused_until: null, reliability_score: 98,

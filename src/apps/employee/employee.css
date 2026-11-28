@@ -128,3 +128,6 @@
   .ticket-qr { grid-template-columns: 1fr; justify-items: start; }
   .emp-credits { flex-wrap: wrap; }
 }
+
+.emp-main, .emp-main > * , .emp-declined > *, .emp-alt > * { min-width: 0; }
+.emp-alt .btn-block, .emp .btn-block { white-space: normal; text-align: center; line-height: 1.25; padding-top: 10px; padding-bottom: 10px; }

@@ -277,7 +277,7 @@ function Ticket_({ data, booking: b, today, primary, onError }: {
         <figure className="ticket-map">
           <MapTile cafe={cafe} height={150} />
           <figcaption className="t2 muted row">
-            <Footprints size={16} strokeWidth={1.75} aria-hidden /> {cafe.location_note}. {walk} min from Market Place.
+            <Footprints size={16} strokeWidth={1.75} aria-hidden /> {cafe.location_note}. About {walk} min on foot from Market Place.
           </figcaption>
         </figure>
         <div>
