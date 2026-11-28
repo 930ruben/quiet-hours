@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { CircleCheck, CircleX, Clock3, LogIn, CloudOff, RefreshCw, Hourglass } from "lucide-react";
 import type { Booking, BookingStatus } from "../data/types";
@@ -98,7 +99,17 @@ export function DeltaChip({ value }: { value: number }) {
 export function Logo({ size = 22, tone = "dark" }: { size?: number; tone?: "dark" | "light" }) {
   const fg = tone === "dark" ? "var(--espresso)" : "var(--cream)";
   return (
-    <span className="logo" style={{ color: fg, fontSize: size }}>
+    <Link
+      to="/presenter"
+      className="logo"
+      aria-label="Quiet Hours home"
+      style={{ color: fg, fontSize: size }}
+      onClick={(event) => {
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+          window.scrollTo(0, 0);
+        }
+      }}
+    >
       <svg width={size * 1.15} height={size * 1.15} viewBox="0 0 32 32" aria-hidden>
         <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" strokeWidth="1.75" />
         <path d="M9 14h11v4.5a5.5 5.5 0 0 1-11 0z" fill="var(--caramel)" />
@@ -106,7 +117,7 @@ export function Logo({ size = 22, tone = "dark" }: { size?: number; tone?: "dark
         <path d="M13 8.5c0 1.5 1.5 1.5 1.5 3M16.5 8.5c0 1.5 1.5 1.5 1.5 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
       </svg>
       <span className="logo-word">Quiet Hours</span>
-    </span>
+    </Link>
   );
 }
 

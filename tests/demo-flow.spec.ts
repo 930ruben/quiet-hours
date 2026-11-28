@@ -47,10 +47,10 @@ async function reset(page: Page) {
 
 async function bookAlex(employer: Page, cafe = "The Wren") {
   await expect(employer.getByRole("heading", { name: "Book a seat" })).toBeVisible();
-  await employer.getByRole("radio", { name: new RegExp(cafe) }).click();
-  await employer.getByRole("button", { name: "Today" }).click();
-  await employer.getByRole("button", { name: "2h", exact: true }).click();
-  await employer.getByRole("button", { name: /^14:00/ }).click();
+  await employer.getByLabel("Café", { exact: true }).selectOption({ label: cafe });
+  await employer.getByLabel("Day", { exact: true }).selectOption({ label: "Today" });
+  await employer.getByLabel("Duration").selectOption("2");
+  await employer.getByLabel("Start time").selectOption("14:00");
   await employer.getByRole("button", { name: /Request seat|Book seat/ }).click();
 }
 

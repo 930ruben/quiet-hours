@@ -17,3 +17,5 @@
 .hbars-track { height: 10px; border-radius: 5px; background: var(--oat); overflow: hidden; }
 .hbars-fill { height: 100%; border-radius: 5px; background: var(--border-strong); transition: width var(--t-slow) var(--ease-out); }
 .hbars li.is-hl .hbars-fill { background: var(--caramel); }
+
+.swatch, .chart-tip-row i { background-attachment: fixed; }

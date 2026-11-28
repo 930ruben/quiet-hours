@@ -61,3 +61,19 @@ test("employer → café flow works from the keyboard with visible focus", async
   await expect(cafe.getByTestId("today-row").filter({ hasText: "Alex Morgan" }).getByText("Confirmed")).toBeVisible();
   await ctx.close();
 });
+
+test("the Quiet Hours logo returns home from the bottom of every page", async ({ page }) => {
+  for (const viewport of [{ width: 375, height: 600 }, { width: 1440, height: 600 }]) {
+    await page.setViewportSize(viewport);
+    for (const route of ["presenter", "employer", "cafe", "employee"]) {
+      await page.goto(`/#/${route}`);
+      await expect(page.getByRole("main")).toBeVisible();
+      const logo = page.getByRole("link", { name: "Quiet Hours home" });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(logo).toBeInViewport({ ratio: 1 });
+      await logo.click();
+      await expect(page).toHaveURL(/#\/presenter$/);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    }
+  }
+});

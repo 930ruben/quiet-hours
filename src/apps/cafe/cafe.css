@@ -74,15 +74,16 @@
 .scan-view { position: relative; width: 220px; height: 220px; border-radius: var(--r-lg); background: var(--espresso); display: grid; place-items: center; overflow: hidden; margin-bottom: var(--sp-2); }
 .scan-view > svg:first-child { border-radius: var(--r-sm); }
 .scan-corners { position: absolute; inset: 22px; border-radius: 10px;
-  background:
-    linear-gradient(var(--caramel), var(--caramel)) top left / 28px 3px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) top left / 3px 28px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) top right / 28px 3px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) top right / 3px 28px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) bottom left / 28px 3px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) bottom left / 3px 28px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) bottom right / 28px 3px no-repeat,
-    linear-gradient(var(--caramel), var(--caramel)) bottom right / 3px 28px no-repeat; }
+  background: var(--caramel);
+  mask:
+    linear-gradient(black, black) top left / 28px 3px no-repeat,
+    linear-gradient(black, black) top left / 3px 28px no-repeat,
+    linear-gradient(black, black) top right / 28px 3px no-repeat,
+    linear-gradient(black, black) top right / 3px 28px no-repeat,
+    linear-gradient(black, black) bottom left / 28px 3px no-repeat,
+    linear-gradient(black, black) bottom left / 3px 28px no-repeat,
+    linear-gradient(black, black) bottom right / 28px 3px no-repeat,
+    linear-gradient(black, black) bottom right / 3px 28px no-repeat; }
 .scan-line { position: absolute; left: 30px; right: 30px; height: 2px; background: var(--caramel); box-shadow: 0 0 0 1px rgba(200,116,58,.25); top: 30px; animation: scanline 900ms ease-in-out infinite alternate; }
 .scan-view.done .scan-line { display: none; }
 @keyframes scanline { to { top: calc(100% - 32px); } }

@@ -5,11 +5,12 @@
   padding-bottom: calc(80px + env(safe-area-inset-bottom));
   background: var(--cream);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
+.emp-bar { padding: env(safe-area-inset-top) var(--sp-4) 0; }
 .emp-head {
-  padding: calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-4) var(--sp-5);
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
   display: grid; gap: var(--sp-5);
   border-bottom: 1px solid var(--border);
 }
@@ -70,13 +71,12 @@
 
 /* Banner */
 .emp-banner {
-  position: fixed; z-index: 50; top: 0; left: 50%; width: min(480px, 100%); transform: translateX(-50%);
+  position: absolute; top: 100%; left: 0; width: 100%;
   display: flex; align-items: flex-start; gap: var(--sp-3);
-  padding: calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-4) var(--sp-4);
+  padding: var(--sp-4);
   border-bottom: 1px solid var(--border);
-  animation: banner-in var(--t-slow) var(--ease-out) both;
+  animation: rise var(--t-slow) var(--ease-out) both;
 }
-@keyframes banner-in { from { transform: translate(-50%, -110%); } to { transform: translate(-50%, 0); } }
 .emp-banner-ok { background: var(--ok); color: #fff; }
 .emp-banner-bad { background: var(--bad); color: #fff; }
 .emp-banner-info { background: var(--espresso); color: var(--cream); }
@@ -100,7 +100,7 @@
 
 /* Bottom nav */
 .emp-nav {
-  position: fixed; z-index: 40; bottom: 0; left: 50%; transform: translateX(-50%);
+  position: fixed; z-index: 40; bottom: 0; inset-inline: 0; margin-inline: auto;
   width: min(480px, 100%);
   display: grid; grid-template-columns: repeat(3, 1fr);
   padding: var(--sp-1) var(--sp-2) calc(var(--sp-1) + env(safe-area-inset-bottom));

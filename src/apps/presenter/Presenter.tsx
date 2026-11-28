@@ -22,7 +22,7 @@ export default function Presenter() {
     <div className="pr">
       <ConnectionBanner />
       <div className="pr-wrap">
-        <header className="row-between">
+        <header className="row-between home-bar">
           <Logo size={24} />
           <LiveStatus />
         </header>

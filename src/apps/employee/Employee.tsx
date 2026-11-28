@@ -37,13 +37,15 @@ export default function Employee() {
 
   return (
     <div className="emp">
-      {banner.node}
       <ConnectionBanner compact />
-      <header className="emp-head">
+      <div className="emp-bar home-bar">
         <div className="row-between">
           <Logo size={18} />
           <LiveStatus />
         </div>
+        {banner.node}
+      </div>
+      <header className="emp-head">
         <div className="emp-id">
           <div className="emp-avatar" aria-hidden>AM</div>
           <div>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Armchair, CalendarDays, Minus, PauseCircle, Plus, Send, Users } from "lucide-react";
+import { CalendarDays, Users } from "lucide-react";
 import { store, useStore } from "../../data/store";
 import type { Booking, BookingType, DemoData, Employer as EmployerT } from "../../data/types";
 import {
-  PRICING, addDays, employerPrice, endTime, hoursFor, isPaused, seatsLeft, slotsFor, todayISO, usesCredit,
+  PRICING, addDays, employerPrice, endTime, hoursFor, isPaused, slotsFor, todayISO, usesCredit,
 } from "../../data/rules";
-import { employerSummary, money, relativeDay } from "../../data/selectors";
+import { employerSummary, longDate, money, relativeDay } from "../../data/selectors";
 import { DEMO_EMPLOYEE_ID, DEMO_EMPLOYER_ID } from "../../data/seed";
 import {
   ConnectionBanner, Empty, FollowAlong, LiveStatus, Loading, Logo, ResetButton, StatusPill, useCountUp, useToast,
@@ -29,7 +29,7 @@ export default function EmployerApp() {
   return (
     <div className="er">
       <ConnectionBanner />
-      <header className="er-bar">
+      <header className="er-bar home-bar">
         <div className="row" style={{ gap: 24 }}>
           <Logo size={20} />
           <span className="er-bar-sep" aria-hidden />
@@ -83,30 +83,28 @@ function BookPanel({ data, org, today, toast }: {
   const [hours, setHours] = useState(2);
   const [type, setType] = useState<BookingType>("solo");
   const [party, setParty] = useState(4);
-  const [start, setStart] = useState("14:00");
+  const [preferredStart, setStart] = useState("14:00");
   const [busy, setBusy] = useState(false);
 
   const employee = people.find((p) => p.id === employeeId) ?? people[0];
-  const cafe = data.cafes.find((c) => c.id === cafeId)!;
+  const cafe = data.cafes.find((c) => c.id === cafeId) ?? data.cafes[0];
   const size = type === "group" ? party : 1;
   const slots = slotsFor(cafe, data.bookings, date, hours, size);
   const paused = isPaused(cafe);
   const dates = Array.from({ length: 7 }, (_, i) => addDays(today, i));
 
-  // Keep the chosen start valid as other choices change; prefer 14:00.
-  useEffect(() => {
-    if (slots.some((s) => s.start === start && s.available)) return;
-    const pick = slots.find((s) => s.start === "14:00" && s.available) ?? slots.find((s) => s.available);
-    if (pick) setStart(pick.start);
-  }, [cafeId, date, hours, size, slots.map((s) => s.start + s.available).join()]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const slotOk = !paused && slots.some((s) => s.start === start && s.available);
+  const availableSlots = paused ? [] : slots.filter((slot) => slot.available);
+  const selectedSlot = availableSlots.find((slot) => slot.start === preferredStart)
+    ?? availableSlots.find((slot) => slot.start === "14:00")
+    ?? availableSlots[0];
+  const start = selectedSlot?.start ?? "";
+  const slotOk = Boolean(selectedSlot);
   const credit = usesCredit(org, type);
   const noCredits = credit && (employee?.credits_remaining ?? 0) <= 0;
   const price = employerPrice(org, type);
 
   const submit = async () => {
-    if (!employee) return;
+    if (!employee || !slotOk || busy || noCredits) return;
     setBusy(true);
     const r = await store.createBooking({ employee_id: employee.id, cafe_id: cafe.id, date, start_time: start, duration_hours: hours, type, party_size: size });
     setBusy(false);
@@ -118,130 +116,92 @@ function BookPanel({ data, org, today, toast }: {
 
   return (
     <section className="er-book" aria-labelledby="book-title">
-      <div className="er-book-head">
-        <h1 id="book-title" className="display t5" style={{ color: "var(--cream)" }}>Book a seat</h1>
-        <Armchair size={24} strokeWidth={1.5} aria-hidden />
-      </div>
+      <h1 id="book-title" className="display t5">Book a seat</h1>
 
       <div className="field">
-        <label htmlFor="bk-emp">Who's it for?</label>
-        <select id="bk-emp" className="select" value={employee?.id} onChange={(e) => setEmployeeId(e.target.value)}>
+        <label htmlFor="bk-emp">Employee</label>
+        <select id="bk-emp" className="select" value={employee?.id ?? ""} onChange={(e) => setEmployeeId(e.target.value)}>
           {people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {p.team}{p.credits_remaining !== null ? ` · ${p.credits_remaining} visits left` : ""}
-            </option>
+            <option key={p.id} value={p.id}>{p.name} · {p.team}</option>
           ))}
         </select>
       </div>
 
-      <fieldset className="er-fs">
-        <legend className="label">Café</legend>
-        <div className="er-cafes" role="radiogroup">
-          {data.cafes.map((c) => {
-            const h = hoursFor(c, date);
-            const left = seatsLeft(c, data.bookings, date);
-            const p = isPaused(c);
-            return (
-              <button
-                key={c.id} type="button" role="radio" aria-checked={c.id === cafeId}
-                className="er-cafe" onClick={() => setCafeId(c.id)}
-              >
-                <span className="er-cafe-name">{c.name}</span>
-                <span className="er-cafe-meta num">
-                  {p ? <><PauseCircle size={12} aria-hidden /> Paused</> : h.seats ? `${h.start}–${h.end} · ${left} seats left` : "No quiet hours"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset className="er-fs">
-        <legend className="label">Day</legend>
-        <div className="seg er-dates">
-          {dates.map((d) => (
-            <button key={d} type="button" className="chip" aria-pressed={d === date} onClick={() => setDate(d)}>
-              {d === today ? "Today" : new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}
-              <small>{new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</small>
-            </button>
+      <div className="field">
+        <label htmlFor="bk-cafe">Café</label>
+        <select id="bk-cafe" className="select" value={cafe.id} onChange={(e) => setCafeId(e.target.value)}>
+          {data.cafes.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}{isPaused(c) ? " (paused)" : ""}</option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+      </div>
 
       <div className="er-two">
-        <fieldset className="er-fs">
-          <legend className="label">Length</legend>
-          <div className="seg">
-            {[1, 2, 3, 4].map((h) => (
-              <button key={h} type="button" className="chip" aria-pressed={h === hours} onClick={() => setHours(h)}>{h}h</button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="er-fs">
-          <legend className="label">Seating</legend>
-          <div className="seg">
-            <button type="button" className="chip" aria-pressed={type === "solo"} onClick={() => setType("solo")}>Solo</button>
-            <button type="button" className="chip" aria-pressed={type === "group"} onClick={() => setType("group")}>Group table</button>
-          </div>
-        </fieldset>
+        <div className="field">
+          <label htmlFor="bk-date">Day</label>
+          <select id="bk-date" className="select" value={date} onChange={(e) => setDate(e.target.value)}>
+            {dates.map((d) => <option key={d} value={d}>{d === today ? "Today" : d === dates[1] ? "Tomorrow" : longDate(d)}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="bk-hours">Duration</label>
+          <select id="bk-hours" className="select" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
+            {[1, 2, 3, 4].map((h) => <option key={h} value={h}>{h} {h === 1 ? "hour" : "hours"}</option>)}
+          </select>
+        </div>
       </div>
 
-      {type === "group" && (
-        <div className="er-party">
-          <span className="label">Team meetup size</span>
-          <div className="stepper">
-            <button className="chip" aria-label="Fewer people" disabled={party <= 4} onClick={() => setParty(party - 1)}><Minus size={16} aria-hidden /></button>
-            <span className="num strong" aria-live="polite">{party} people</span>
-            <button className="chip" aria-label="More people" disabled={party >= 8} onClick={() => setParty(party + 1)}><Plus size={16} aria-hidden /></button>
-          </div>
+      <div className={type === "group" ? "er-two" : undefined}>
+        <div className="field">
+          <label htmlFor="bk-seating">Seating</label>
+          <select id="bk-seating" className="select" value={type} onChange={(e) => setType(e.target.value as BookingType)}>
+            <option value="solo">Solo seat</option>
+            <option value="group">Group table</option>
+          </select>
         </div>
-      )}
-
-      <fieldset className="er-fs">
-        <legend className="label">Start time <span className="er-hint">within {cafe.name}'s quiet hours</span></legend>
-        {paused ? (
-          <p className="er-note">{cafe.name} has paused bookings for a couple of hours. Try another café.</p>
-        ) : slots.length === 0 ? (
-          <p className="er-note">{cafe.name} isn't offering seats on this day.</p>
-        ) : (
-          <div className="seg er-slots">
-            {slots.map((s) => (
-              <button
-                key={s.start} type="button" className="chip" aria-pressed={s.start === start} disabled={!s.available}
-                onClick={() => setStart(s.start)} aria-label={`${s.start}, ${s.available ? `${s.seatsLeft} seats left` : "full"}`}
-              >
-                {s.start}
-                <small>{s.available ? `${s.seatsLeft} left` : "Full"}</small>
-              </button>
-            ))}
+        {type === "group" && (
+          <div className="field">
+            <label htmlFor="bk-party">Group size</label>
+            <select id="bk-party" className="select" value={party} onChange={(e) => setParty(Number(e.target.value))}>
+              {[4, 5, 6, 7, 8].map((count) => <option key={count} value={count}>{count} people</option>)}
+            </select>
           </div>
         )}
-      </fieldset>
+      </div>
 
-      <div className="er-preview" aria-live="polite">
-        <span className="t2" style={{ color: "var(--cream-muted)" }}>
-          {employee?.name.split(" ")[0]} · {relativeDay(date, today)}, {slotOk ? `${start}–${endTime(start, hours)}` : "pick a time"} · {cafe.name}
-        </span>
-        <div className="row-between" style={{ alignItems: "baseline" }}>
-          <span className="display t4 num" style={{ color: "var(--cream)" }}>
-            {credit ? "Included in plan" : money(price)}
-          </span>
-          <span className="t2" style={{ color: "var(--cream-muted)" }}>
-            {credit
-              ? `Uses 1 of ${employee?.name.split(" ")[0]}'s ${employee?.credits_remaining ?? 0} visits`
-              : type === "group" ? "Group table, per visit" : "Per visit"}
-          </span>
+      <div className="field">
+        <label htmlFor="bk-start">Start time</label>
+        <select id="bk-start" className="select" value={slotOk ? start : ""} disabled={!slotOk} onChange={(e) => setStart(e.target.value)}>
+          {!slotOk && <option value="">No times available</option>}
+          {!paused && slots.map((slot) => (
+            <option key={slot.start} value={slot.start} disabled={!slot.available}>
+              {slot.start} · {slot.available ? `${slot.seatsLeft} ${slot.seatsLeft === 1 ? "seat" : "seats"} left` : "Unavailable"}
+            </option>
+          ))}
+        </select>
+        <div className="er-book-note t2" role="status">
+          {paused ? "Bookings are paused at this café. Choose another café."
+            : !hoursFor(cafe, date).seats ? "No quiet hours that day. Choose another day or café."
+            : !slotOk ? "Try a different day, duration or café."
+            : `Ends at ${endTime(start, hours)}.`}
         </div>
       </div>
 
-      <button className="btn btn-primary btn-lg btn-block" disabled={!slotOk || busy || noCredits || !employee} onClick={submit}>
-        <Send size={18} aria-hidden />
-        {busy ? "Sending…" : noCredits ? "No plan visits left this month" : cafe.auto_approve ? "Book seat" : "Request seat"}
-      </button>
-      <p className="t1" style={{ color: "var(--cream-muted)", textAlign: "center" }}>
-        Seat for {hours}h plus one drink{type === "group" ? " each" : ""} · example pricing ·{" "}
-        {cafe.auto_approve ? "confirms instantly" : "café approves"}
-      </p>
+      <div className="er-preview">
+        <strong>{credit ? "Included in plan" : `${money(price)} per visit`}</strong>
+        <p className="t2 er-book-note">
+          {noCredits ? "This employee has no plan visits left this month."
+            : credit ? `Uses 1 of ${employee?.credits_remaining} remaining visits. Includes one drink.`
+            : type === "group" ? "Includes one drink per person." : "Includes one drink."}
+        </p>
+      </div>
+
+      <div className="er-book-action">
+        <button className="btn btn-primary btn-lg btn-block" disabled={!slotOk || busy || noCredits || !employee} onClick={submit}>
+          {busy ? "Sending…" : cafe.auto_approve ? "Book seat" : "Request seat"}
+        </button>
+        <p className="t2 er-book-note">{cafe.auto_approve ? "Confirms instantly." : "The café will review your request."}</p>
+      </div>
     </section>
   );
 }

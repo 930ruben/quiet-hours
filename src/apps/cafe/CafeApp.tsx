@@ -37,7 +37,7 @@ export default function CafeApp() {
   return (
     <div className="cafe">
       <ConnectionBanner />
-      <header className="cafe-bar">
+      <header className="cafe-bar home-bar">
         <div className="row" style={{ gap: 24 }}>
           <Logo size={20} />
           <span className="cafe-bar-sep" aria-hidden />
@@ -351,6 +351,7 @@ function ScanModal({ data, booking, onClose, onError }: {
     <div className="scan-backdrop" onClick={onClose}>
       <div className="scan" role="dialog" aria-modal="true" aria-labelledby="scan-title" onClick={(e) => e.stopPropagation()}>
         <button ref={closeRef} className="btn btn-quiet scan-close" onClick={onClose} aria-label="Close"><X size={20} aria-hidden /></button>
+        <Logo size={18} />
         <div className={`scan-view ${phase}`}>
           <QR value={`quiethours:checkin:${booking.id}`} size={150} title="Guest's check-in code" />
           <span className="scan-line" aria-hidden />

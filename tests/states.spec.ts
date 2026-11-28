@@ -35,7 +35,7 @@ test("screenshot demo states", async ({ browser }) => {
   await cafe.screenshot({ path: "screenshots/state-cafe-after.png" });
 
   // Decline state
-  await employer.getByRole("button", { name: "3h", exact: true }).click();
+  await employer.getByLabel("Duration").selectOption("3");
   await employer.getByRole("button", { name: /Request seat/ }).click();
   await cafe.getByTestId("request").filter({ hasText: "Alex Morgan" }).getByRole("button", { name: "Decline" }).click();
   await expect(employee.getByRole("heading", { name: /Not available/ })).toBeVisible();
