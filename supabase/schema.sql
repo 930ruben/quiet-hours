@@ -79,7 +79,9 @@ create trigger bookings_touch before update on bookings
 
 -- Use one plan credit when a solo booking on a monthly plan becomes confirmed.
 -- The local-only mode applies the same rule in src/data/store.ts.
-create or replace function bookings_use_credit() returns trigger language plpgsql as $$
+-- security definer: anon can't update employees directly, but approvals must still use a credit.
+create or replace function bookings_use_credit() returns trigger language plpgsql
+security definer set search_path = public as $$
 declare v_plan text;
 begin
   select plan_type into v_plan from employers where id = new.employer_id;

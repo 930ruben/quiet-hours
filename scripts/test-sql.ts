@@ -36,15 +36,18 @@ if (alex.credits_remaining !== localAlex.credits_remaining) fail("credits differ
 const upcoming = await one<{ n: number }>(`select count(*)::int n from bookings where employee_id='emp-alex' and date >= (now() at time zone 'Europe/London')::date`);
 if (upcoming.n !== 0) fail("Alex should have no upcoming bookings");
 
-// Credit trigger: request then approve.
+// Credit trigger: request then approve, as the anon role the apps use.
+await db.exec(`grant usage on schema public to anon`);
+await db.exec(`set role anon`);
 await db.exec(`insert into bookings (employee_id, employer_id, cafe_id, date, start_time, duration_hours, type, party_size)
                values ('emp-alex','org-northpoint','cafe-wren', current_date, '14:00', 2, 'solo', 1)`);
 await db.exec(`update bookings set status='confirmed' where employee_id='emp-alex' and status='requested'`);
+await db.exec(`reset role`);
 const after = await one<{ credits_remaining: number }>(`select credits_remaining from employees where id = 'emp-alex'`);
 console.log("alex credits after approval", after.credits_remaining);
 if (after.credits_remaining !== Math.max(0, alex.credits_remaining - 1)) fail("credit trigger did not fire");
 
-await db.exec(`select reset_demo()`);
+await db.exec(`set role anon; select reset_demo(); reset role;`);
 const again = await one<{ b: number }>(`select count(*)::int b from bookings`);
 if (again.b !== local.bookings.length) fail("reset_demo did not restore seed");
 
