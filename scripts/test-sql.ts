@@ -51,6 +51,33 @@ await db.exec(`set role anon; select reset_demo(); reset role;`);
 const again = await one<{ b: number }>(`select count(*)::int b from bookings`);
 if (again.b !== local.bookings.length) fail("reset_demo did not restore seed");
 
+// A rehearsal reset must only touch the rows the rehearsal changed (a flood stalls Supabase Realtime).
+await db.exec(`create table change_log (tbl text);
+  create function log_change() returns trigger language plpgsql security definer as $$ begin insert into change_log values (tg_table_name); return null; end $$;
+  create trigger lb after insert or update or delete on bookings for each row execute function log_change();
+  create trigger le after insert or update or delete on employees for each row execute function log_change();
+  create trigger lc after insert or update or delete on cafes for each row execute function log_change();`);
+await db.exec(`set role anon`);
+await db.exec(`insert into bookings (employee_id, employer_id, cafe_id, date, start_time, duration_hours, type, party_size)
+               values ('emp-alex','org-northpoint','cafe-wren', current_date, '14:00', 2, 'solo', 1)`);
+await db.exec(`update bookings set status='confirmed' where employee_id='emp-alex' and status='requested'`);
+await db.exec(`update bookings set status='checked_in' where employee_id='emp-alex' and status='confirmed'`);
+await db.exec(`update cafes set auto_approve = true where id = 'cafe-wren'`);
+await db.exec(`reset role; delete from change_log;`);
+await db.exec(`set role anon; select reset_demo(); reset role;`);
+const changes = await db.query<{ tbl: string; n: number }>(`select tbl, count(*)::int n from change_log group by tbl order by tbl`);
+console.log("rows written by a rehearsal reset:", changes.rows.map((r) => `${r.tbl} ${r.n}`).join(", "));
+const total = changes.rows.reduce((a, r) => a + r.n, 0);
+if (total > 6) fail(`rehearsal reset wrote ${total} rows; expected only the rehearsal's changes`);
+const restored = await one<{ b: number; wren: boolean; alex: number }>(`select (select count(*)::int from bookings) b,
+  (select auto_approve from cafes where id='cafe-wren') wren, (select credits_remaining from employees where id='emp-alex') alex`);
+if (restored.b !== local.bookings.length || restored.wren || restored.alex !== localAlex.credits_remaining) fail("rehearsal reset did not restore seed");
+await db.exec(`delete from change_log; set role anon; select reset_demo(); reset role;`);
+const idle = await one<{ n: number }>(`select count(*)::int n from change_log`);
+console.log("rows written by a reset with nothing to undo:", idle.n);
+if (idle.n !== 0) fail("idle reset should write nothing");
+await db.exec(`drop trigger lb on bookings; drop trigger le on employees; drop trigger lc on cafes;`);
+
 const pub = await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime'`);
 console.log("realtime tables", pub.rows.map((r: any) => r.tablename).join(", "));
 // Schema must be re-runnable.

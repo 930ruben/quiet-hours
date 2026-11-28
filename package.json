@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "gen:seed": "tsx scripts/gen-seed.ts",
     "test:sql": "tsx scripts/test-sql.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:realtime": "tsx scripts/check-realtime.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

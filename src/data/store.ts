@@ -289,7 +289,7 @@ class Hub {
       this.backend = sb;
       this.set({ data, conn: { mode: "live" } });
       sb.listen(() => this.scheduleRefresh(), (conn) => this.set({ conn }));
-      this.poll = window.setInterval(() => document.visibilityState === "visible" && this.refresh(), 15000);
+      this.poll = window.setInterval(() => document.visibilityState === "visible" && this.refresh(), 5000);
     } catch (e) {
       this.useLocal(`Supabase isn't reachable (${(e as Error).message}).`);
     }

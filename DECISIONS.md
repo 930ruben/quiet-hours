@@ -11,7 +11,11 @@ Choices made while building the Quiet Hours demo, so nothing is hidden. Pricing 
   (150 ms) refetch of the whole demo dataset (~450 rows). Simpler than merging payloads, and it means a
   `reset_demo()` that rewrites hundreds of rows settles into one consistent snapshot.
 - **Three safety nets for phones:** Realtime subscription, a refetch + resubscribe on `visibilitychange`/`online`
-  (phone locks and wakes), and a quiet 15 s poll in live mode.
+  (phone locks and wakes), and a quiet 5 s poll in live mode.
+- **Quiet resets.** Measured on Supabase: a reset that rewrote every row (~770 changes in one transaction) stalled
+  `postgres_changes` delivery for up to a minute. `reset_demo()` now does a full reseed only on the first reset of a
+  day (tracked in `demo_meta`); otherwise it upserts the seed with `is distinct from` guards, so a rehearsal reset
+  writes only the handful of rows the rehearsal changed. `npm run test:sql` checks this.
 - **Fallback rule.** No Supabase env vars, or the first fetch fails/times out (6 s) → local-only mode with a banner.
   Once live, a dropped socket shows "Reconnecting" rather than silently switching modes, because switching would
   split the laptop from the phones.

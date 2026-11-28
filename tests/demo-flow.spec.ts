@@ -19,6 +19,9 @@ async function openApps(browser: Browser) {
     return page;
   };
   if (LIVE) {
+    const log = (name: string, page: Page) =>
+      page.on("console", (m) => /realtime|channel|error/i.test(m.text()) && console.log(`[${name}] ${m.text()}`));
+    void log;
     const employer = await make("/#/employer", { width: 1440, height: 900 });
     const cafe = await make("/#/cafe", { width: 1440, height: 900 });
     const employee = await make("/#/employee", { width: 390, height: 844 });

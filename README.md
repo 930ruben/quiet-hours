@@ -84,8 +84,10 @@ vars and publish `dist/`.
 
 Before the pitch:
 
-- [ ] **Reset the demo** on `#/presenter` (click twice). Seed dates are relative to the day you reset, so reset on
-      the day.
+- [ ] **Reset the demo** on `#/presenter` (click twice) **at least 10 minutes before you present**. Seed dates are
+      relative to the day you reset, so the first reset of the day rewrites all ~380 bookings. That burst briefly
+      stalls Supabase Realtime (up to a minute). Later resets only undo what a rehearsal changed and are instant.
+- [ ] Run `npm run check:realtime` to confirm live updates are flowing.
 - [ ] Open `#/presenter` on the projector and check the chip says **Live**, not Local-only.
 - [ ] Open `#/employer` and `#/cafe` side by side (or in two tabs you can switch between).
 - [ ] Scan the QR code with your own phone **on mobile data, not venue Wi-Fi**, and check it shows Alex with
@@ -115,6 +117,7 @@ the per-day quiet-hours editor are in the Café app.
 | `npm run dev` | Dev server |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run gen:seed` | Regenerate `supabase/seed.sql` from `src/data/seed.ts` (keeps local and Supabase modes identical) |
+| `npm run check:realtime` | Confirms your Supabase project delivers live booking changes (uses `.env`) |
 | `npm run test:sql` | Run the schema, seed, trigger and `reset_demo()` in PGlite (real Postgres in WASM) |
 | `npx playwright install chromium` | One-time browser download for the tests |
 | `npm run test:e2e` | Playwright: demo flow, decline, no-show, reset, keyboard/contrast, screenshots in `screenshots/` |

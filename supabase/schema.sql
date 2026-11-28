@@ -5,6 +5,7 @@
 -- That's deliberate for a no-login hackathon demo. Never reuse these policies for real data.
 
 
+drop table if exists demo_meta cascade;
 drop table if exists bookings cascade;
 drop table if exists employees cascade;
 drop table if exists employers cascade;
@@ -63,6 +64,13 @@ create table bookings (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
+
+-- Which day the demo data was seeded for (reset_demo reseeds fully only on a new day). Not readable by anon.
+create table demo_meta (
+  id         int primary key default 1 check (id = 1),
+  seeded_for date
+);
+alter table demo_meta enable row level security;
 
 create index bookings_cafe_date on bookings (cafe_id, date);
 create index bookings_employee on bookings (employee_id);
